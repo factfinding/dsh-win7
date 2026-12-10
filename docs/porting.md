@@ -4,14 +4,14 @@
 
 所有命令都在仓库根目录下用 PowerShell 7 运行。
 
-## 版本对应（dsh-v0.2.2-rc.5-win7.2）
+## 版本对应（dsh-v0.2.2-rc.5-win7.3）
 
 | 组件 | 版本 | 固定在哪里 |
 |---|---|---|
-| DSH | 上游 tag `dsh-v0.2.2-rc.5` | 子模块 `deepseek-harness`。fork 分支 `dsh-v0.2.2-rc.5-win7` 上有 10 个提交：8 个 Win7 适配、1 个自动更新地址、1 个自带 Python 的 PDF 库；tag 是 `dsh-v0.2.2-rc.5-win7.2`（安装包版本号 0.2.2-rc.5.2） |
+| DSH | 上游 tag `dsh-v0.2.2-rc.5` | 子模块 `deepseek-harness`。fork 分支 `dsh-v0.2.2-rc.5-win7` 上有 10 个提交：8 个 Win7 适配、1 个自动更新地址、1 个自带 Python 的 PDF 库；tag 是 `dsh-v0.2.2-rc.5-win7.3`（安装包版本号 0.2.2-rc.5.3；和 win7.2 是同一个提交，这次只改了 Electron） |
 | Electron | 44.2.0：Chromium 152.0.7977.76（`src@0d89dfa2`），electron_node `71b8b174`（v24.20.0）。DSH 0.2.2 声明 `^44.7.0`（Chromium 152.0.7977.130），社区补丁目前只到 44.2.0，fork 里钉在 44.2.0 | `scripts/electron.gclient`、`scripts/electron-sync.cmd`；gn 参数在 `scripts/electron-release.gn`；版本钉在主仓库 `apps/desktop/package.json` |
 | pnpm | 11.28.5（随自带运行时分发） | 主仓库根目录 `package.json` 的 `packageManager` |
-| Electron Win7 补丁 | [e3kskoy7wqk/Electron-for-windows-7](https://github.com/e3kskoy7wqk/Electron-for-windows-7) `1086a0a7`（目录 `v44.2.0`），外加 `win7-fixes/electron` | `scripts/apply-electron-win7-patches.ps1` |
+| Electron Win7 补丁 | [e3kskoy7wqk/Electron-for-windows-7](https://github.com/e3kskoy7wqk/Electron-for-windows-7) `1086a0a7`（目录 `v44.2.0`），其中 17 个不打，外加 `win7-fixes/electron` | `scripts/apply-electron-win7-patches.ps1`（不打的补丁在 `$skip` 里） |
 | 自带 Node | 24.21.0，外加 `win7-fixes/node/v24.21.0` 的 7 个补丁 | 主仓库 `scripts/primary-runtime/lock.json` 里的 `nodeSha256` |
 | 自带 Python | PythonVista 3.12.14 NuGet 包 | `lock.json` 里的 `pythonNupkg` |
 | 自带 Python 的 PDF 库（只加在 win-x64） | pypdf 7.1.1、pdfplumber 0.11.10、pdfminer.six 20260107、PyMuPDF 2.1 及其依赖，共 19 个；其中 cryptography 50.0.2、onnxruntime 1.32.0 和 PyMuPDF 2.1 是带兼容层的重打包 | `lock.json` 里 `targets.win-x64` 的 `wheels` 和 `pythonPackages`；带 `win7Shim` 的两项由 `scripts/build-win7-python-wheels.ps1` 生成 |
@@ -56,7 +56,7 @@
      ```
    - 依次运行：
      - `cmd /c scripts\electron-sync.cmd`：拉源码，不带历史。
-     - `scripts\apply-electron-win7-patches.ps1`：打补丁。之后不要再 `gclient sync`，否则补丁会被重置。
+     - `scripts\apply-electron-win7-patches.ps1`：打补丁。之后不要再 `gclient sync`，否则补丁会被重置。补丁仓库里有 17 个补丁不打，清单和原因在脚本的 `$skip` 里。它们把上游的 SRWLock、条件变量、InitOnce 等 Vista/Win7 API 换回了 XP 时代的写法，这些文件因此保持上游原样。其中 11 个补丁用自己写的锁代替 SRWLock，锁有争用时会调用 `CreateEvent`，把线程的 last error 清成 0。这个锁用在 PartitionAlloc 的 malloc/free 里，libuv 对不存在的目录 opendir 时就会把失败当成成功，导致 Host 崩溃（[issue #4](https://github.com/factfinding/dsh-win7/issues/4)）。
      - `cmd /c scripts\electron-build.cmd`：编译。
    - 把 `e\src\out\Release\dist.zip` 拷成 `out\electron-v44.2.0-win32-x64.zip`。
 3. **ripgrep**
@@ -120,7 +120,10 @@
    - 如果某个包不再声明某个依赖，pnpm 不会删掉它在这个包 `node_modules\.bin` 里留下的启动脚本。等那个依赖的旧版本被清掉，打包就会报 `Cannot find module …\.pnpm\<包>@<旧版本>\…`（0.2.1-rc.3 时 `apps/desktop` 的 tsx 就是这样）。找出指向不存在的 `.pnpm` 目录的启动脚本，删掉就行。
    - 自动合并的地方也要逐个核对。0.2.1 时上游重构过 Node 下载和打包脚本，Win7 的改动要按新结构重新接入。
 2. **对照依赖版本，有变化的部分重做**
-   - **Electron：** `apps/desktop/package.json` 不再是 44.2.0 时，要换成 Electron-for-windows-7 对应版本的补丁，重新编译。必要时更新 `win7-fixes/electron` 和 `electron-release.gn`。
+   - **Electron：** `apps/desktop/package.json` 不再是 44.2.0 时，要换成 Electron-for-windows-7 对应版本的补丁，重新编译。必要时更新 `win7-fixes/electron` 和 `electron-release.gn`。换补丁版本时还要重新核对 `apply-electron-win7-patches.ps1` 的 `$skip`：
+     - 新版本的补丁哈希可能变了，脚本遇到清单里没有的哈希会报错；
+     - 新版本可能又在别处加了这种锁，用 `grep -rl ExfAcquirePushLockExclusive <补丁目录>` 查；
+     - 跳过的补丁改过的文件，不能再被别的补丁改，否则后面的补丁可能打不上。
    - **Node：** `scripts/primary-runtime/lock.json` 的 Node 版本变了时，在新版本上重新打 `win7-fixes/node` 的补丁，改好后导出到 `win7-fixes/node/<新版本>/`，重新编译并更新 `nodeSha256`。
    - **Python：** 版本变了时，换成 PythonVista 对应版本，更新 `pythonNupkg`。
    - **Python 的 PDF 库：** 上游 `lock.json` 的共用 `pythonPackages` 变了（比如 numpy、Pillow 升级）时，把新的共用版本写成约束文件（每行 `名字==版本`），用自带的 Python 重新解析 win-x64 的 PDF 库，再按报告更新 `targets.win-x64` 的 `wheels` 和 `pythonPackages`。PyMuPDF 2.x 和 cryptography 新版没有 mac-x64 的 wheel，所以 PDF 库只加在 win-x64：
