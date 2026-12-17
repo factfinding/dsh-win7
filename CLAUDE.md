@@ -24,10 +24,10 @@ HANDOFF.md 是本机的开发记录，不进仓库（2026-10-17 用户决定）�
 - `ripgrep/`：BurntSushi/ripgrep 15.0.0 的 clone，用 `scripts/build-ripgrep.ps1` 编 Win7 版（产物在 `out/ripgrep-target/`）。
 - `shim/pty-winpty/`：自己写的 `@dsh-win7/pty-winpty`，在 Win7 上代替 node-pty（koffi 调 winpty.dll），用 `scripts/build-pty-winpty.ps1` 组装到 `out/pty-winpty/`。
 - `shim/`：自己写的 Win7 兼容层源码，用于不方便重编的第三方二进制。`dshw7.c/.def`：`WaitOnAddress` 系列和 `ProcessPrng`，用在 sharp 的 `libvips-42.dll` 上。`dshlo.c`：LibreOffice Kit 引擎（Kit 0.2 起是 `dsoffice.exe`，之前是 `libreoffice-kit.exe`）缺的 5 个函数，它的 `.def` 由 `scripts/gen-forward-def.ps1` 根据 exe 的导入表生成（替换整个 kernel32/user32/bcrypt 时，其余函数都要转发回去；Win7 没有的 API Set 名用 `-ForwardTo` 转发到 version/winmm/user32/kernel32，转发到的 DLL 的 `.lib` 要加进 `build-shim.cmd` 的链接参数）。`dsho.c`：sherpa-onnx 的 `onnxruntime.dll`（语音输入）缺的 6 个函数，`.def` 也是生成的；名字只有 4 个字符，因为它还要顶替 `dxgi.dll`。三者都由 `scripts/build-win7-overlay.ps1` 编好并放进运行时覆盖层。自带 Python 的 cryptography（`_rust.pyd`）和 onnxruntime（PyMuPDF 的版面分析）缺的也是这些函数；`dshmu.c` 给 PyMuPDF 的 `mupdfcpp64.dll` 接管 `fopen`/`_wfopen`（Win7 的 UCRT 遇到模式 `x` 会结束进程），其余 stdio 函数转发给 ucrtbase。`scripts/build-win7-python-wheels.ps1` 把 dshw7、另按 onnxruntime 导入表生成的 dsho、dshmu 分别放进这三个 wheel、改写导入表后重新打包，产物在 `out/win7-python-wheels/`，打包时由 `DSH_WIN7_PYTHON_WHEELS` 传给主仓库的 `prepare.ts`。用 `scripts/build-shim.cmd [名字] [def] [输出目录]` 编（`/Brepro`，同样的输入得到同样的字节），用 `scripts/patch-imports.ps1` 把目标文件导入表里的 DLL 名改成兼容层的名字（新名字不能比原名长）。
-- `deepseek-harness/`：主仓库的部分克隆。每个上游 desktop 版本一个适配分支 `<上游 tag>-win7`，建在那个 tag 上，不是 master。当前是 `dsh-v0.2.2-rc.5-win7`；之前的适配分支（`dsh-v0.2.0-rc.2-win7`、`dsh-v0.2.1-rc.2-win7`、`dsh-v0.2.1-rc.3-win7`、`dsh-v0.2.1-rc.5-win7`、`dsh-v0.2.2-rc.1-win7`、`dsh-v0.2.2-rc.3-win7`）保留不动。远程 `origin` 是官方仓库，只用来拉取；远程 `fork` 是用户的 fork `github.com/factfinding/deepseek-harness`（公开），推送到这里。仓库里单独配置了提交身份。每次发布打 tag `<上游 tag>-win7.<n>`；它在 dsh-win7 里是子模块，fork 上推了新提交以后，要在 dsh-win7 里更新子模块指针。
+- `deepseek-harness/`：主仓库的部分克隆。每个上游 desktop 版本一个适配分支 `<上游 tag>-win7`，建在那个 tag 上，不是 master。当前是 `dsh-v0.3.0-rc.3-win7`；之前的适配分支（`dsh-v0.3.0-rc.1-win7`、`dsh-v0.3.0-rc.2-win7` 做完了但没发布，以及 `dsh-v0.2.0-rc.2-win7`、`dsh-v0.2.1-rc.2-win7`、`dsh-v0.2.1-rc.3-win7`、`dsh-v0.2.1-rc.5-win7`、`dsh-v0.2.2-rc.1-win7`、`dsh-v0.2.2-rc.3-win7`、`dsh-v0.2.2-rc.5-win7`）保留不动。远程 `origin` 是官方仓库，只用来拉取；远程 `fork` 是用户的 fork `github.com/factfinding/deepseek-harness`（公开），推送到这里。仓库里单独配置了提交身份。每次发布打 tag `<上游 tag>-win7.<n>`；它在 dsh-win7 里是子模块，fork 上推了新提交以后，要在 dsh-win7 里更新子模块指针。
 - `scripts/`：自己写的构建脚本，不要放进第三方源码目录。
 - `win7-fixes/`：自己写的补丁，用于没有独立 clone 的第三方源码（Electron/Chromium），以及从 `node/` 导出的 Node 补丁（`win7-fixes/node/<版本>/`）。`win7-fixes/electron/<e\src 下的路径>/*.patch` 由 `scripts/apply-electron-win7-patches.ps1` 在补丁仓库的补丁之后打到该路径的仓库里。补丁文件用 LF 换行，在注释里写明原因。
-- `tools/`：本机开发用的工具。`tools/node-v24.21.0-win-x64/` 是**官方** Node 24.21.0（哈希和 `lock.json` 原值 `158f7685…` 一致），供本机在主仓库里开发时使用；主仓库 CI 用的是 Node 24，本机 nvm 里没有 24。不要改用户全局的 nvm 版本，在命令里临时把它加到 PATH 前面。不要拿我们编的 Win7 版 node 做本机开发，免得本机的问题和补丁搅在一起。
+- `tools/`：本机开发用的工具。`tools/node-v24.22.3-win-x64/` 是**官方** Node 24.22.3（哈希和上游 `lock.json` 原值 `e612af99…` 一致），供本机在主仓库里开发时使用；主仓库 CI 用的是 Node 24，本机 nvm 里没有 24。不要改用户全局的 nvm 版本，在命令里临时把它加到 PATH 前面。不要拿我们编的 Win7 版 node 做本机开发，免得本机的问题和补丁搅在一起。
 - `out/`：node zip、sha256、构建日志。
 - `e/`：Electron + Chromium 源码（gclient 根目录），`depot_tools/`：Google 的工具链。`.vscode/settings.json` 让 VS Code 不扫描、不监听、不搜索这两个目录（否则 VS Code 的 git 插件会去拉 Chromium 的完整历史）；不要删掉。
 
@@ -38,17 +38,17 @@ HANDOFF.md 是本机的开发记录，不进仓库（2026-10-17 用户决定）�
 这一点要看多个文件才能理清。动手前先确认要改的是哪一种：
 
 1. **Electron 当 Node 用**：Host、插件、内置 `dsh` CLI 都用 `ELECTRON_RUN_AS_NODE=1` 运行（见主仓库 `apps/desktop/scripts/node-bin/`）。这部分会随补丁版 Electron 44.2.0 一起获得 Win7 支持，Electron 的下载入口在 `apps/desktop/scripts/prepare-runtime.ts`。
-2. **独立的 primary-runtime `node.exe`**：由 `scripts/primary-runtime/prepare.ts` 按 `lock.json`（Node 24.21.0）从 nodejs.org 下载。三个调用方都用 `execFile` 按固定路径 `primary-runtime/dependencies/node/bin/node.exe` 调用。它必须是从上游源码加 Win7 补丁编出的真 exe，不能拿 Electron 代替，原因见 HANDOFF.md 的"已做的决定"。这就是当前 Phase 1 的目标。
+2. **独立的 primary-runtime `node.exe`**：由 `scripts/primary-runtime/prepare.ts` 按 `lock.json`（Node 24.22.3）从 nodejs.org 下载。三个调用方都用 `execFile` 按固定路径 `primary-runtime/dependencies/node/bin/node.exe` 调用。它必须是从上游源码加 Win7 补丁编出的真 exe，不能拿 Electron 代替，原因见 HANDOFF.md 的"已做的决定"。这就是当前 Phase 1 的目标。
 
-Phase 1 对主仓库的改动只有两处：让 `prepare.ts` 的 win-x64 目标能读取本地压缩包，同时更新 `lock.json` 的哈希。三个调用方不改。产出的 zip 必须和 nodejs.org 的 `node-v24.21.0-win-x64.zip` 目录结构相同。
+Phase 1 对主仓库的改动只有两处：让 `prepare.ts` 的 win-x64 目标能读取本地压缩包，同时更新 `lock.json` 的哈希。三个调用方不改。产出的 zip 必须和 nodejs.org 的 `node-v24.22.3-win-x64.zip` 目录结构相同。
 
 ## 命令
 
-在本目录下用 PowerShell 执行，都验证过。实际打包用 `scripts\package-desktop-win7.ps1`，它会设好下面打包那条用到的全部变量。发版文件用 `scripts\prepare-win7-release.ps1 -Version <版本>` 整理；Release 同时是自动更新的来源，每次都要带上安装包、`.blockmap`、`nightly.yml` 和 `stable.yml`，机制和测试方法见 docs/porting.md 的"自动更新"。
+在本目录下用 PowerShell 执行，都验证过。实际打包用 `scripts\package-desktop-win7.ps1`，它会设好下面打包那条用到的全部变量。发版文件用 `scripts\prepare-win7-release.ps1 -Version <版本>` 整理；Release 同时是自动更新的来源，每次都要带上安装包、`.blockmap`、`stable.yml`、`develop.yml` 和 `nightly.yml`，机制和测试方法见 docs/porting.md 的"自动更新"。
 
 ```powershell
 # 获取源码
-git -c core.autocrlf=false -c core.longpaths=true clone --depth 1 --branch v24.21.0 --config core.autocrlf=false --config core.longpaths=true https://github.com/nodejs/node node
+git -c core.autocrlf=false -c core.longpaths=true clone --depth 1 --branch v24.22.3 --config core.autocrlf=false --config core.longpaths=true https://github.com/nodejs/node node
 git -c core.autocrlf=false -c core.longpaths=true clone --config core.autocrlf=false --config core.longpaths=true https://github.com/e3kskoy7wqk/Electron-for-windows-7 patches/Electron-for-windows-7
 
 # 编译 Node（release x64 + package）。日志重定向到 out\build-node.log，在后台运行
@@ -57,14 +57,14 @@ cmd /c scripts\build-node.cmd *> out\build-node.log
 cmd /c scripts\build-node.cmd noprojgen *> out\build-node.log
 
 # 主仓库本机环境（在 deepseek-harness\ 下）：官方 Node 24 + 仓库锁定的 pnpm（corepack）
-$env:PATH = (Resolve-Path ..\tools\node-v24.21.0-win-x64).Path + ';' + $env:PATH
+$env:PATH = (Resolve-Path ..\tools\node-v24.22.3-win-x64).Path + ';' + $env:PATH
 $env:COREPACK_ENABLE_DOWNLOAD_PROMPT = '0'
 $env:ELECTRON_SKIP_BINARY_DOWNLOAD = '1'   # 官方 Electron 在 Win7 上不能用，本机开发也用不到
 corepack pnpm install --frozen-lockfile
 
 # 主仓库 Windows 打包（在 deepseek-harness\ 下）。需先建 apps/desktop/.env.windows，见 docs/porting.md
 # 必须指向 Win7 版 node zip，否则 lock.json 的哈希对不上，打包会失败
-$env:DSH_PRIMARY_RUNTIME_NODE_ARCHIVE = (Resolve-Path ..\out\node-v24.21.0-win-x64.zip).Path
+$env:DSH_PRIMARY_RUNTIME_NODE_ARCHIVE = (Resolve-Path ..\out\node-v24.22.3-win-x64.zip).Path
 pnpm run package:desktop:win:x64:unsigned        # 加 --check 只检查配置
 ```
 
