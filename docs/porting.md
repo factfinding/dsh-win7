@@ -4,11 +4,11 @@
 
 所有命令都在仓库根目录下用 PowerShell 7 运行。
 
-## 版本对应（dsh-v0.3.0-rc.3-win7.1）
+## 版本对应（dsh-v0.3.0-rc.4-win7.1）
 
 | 组件 | 版本 | 固定在哪里 |
 |---|---|---|
-| DSH | 上游 tag `dsh-v0.3.0-rc.3` | 子模块 `deepseek-harness`。fork 分支 `dsh-v0.3.0-rc.3-win7` 上有 16 个提交：9 个 Win7 适配、2 个自动更新（更新地址；遵守 `useMultipleRangeRequest`，否则从 0.3.0 起每次都下整包）、1 个自带 Python 的 PDF 库、3 个电脑操作（在 Win7 上运行；截最大化窗口和对话框；有 .NET 4.8 才默认开）、1 个应用画面预览；tag 是 `dsh-v0.3.0-rc.3-win7.1`（安装包版本号 0.3.0-rc.3）。0.3.0-rc.1 和 rc.2 的适配做完了但没有发布 |
+| DSH | 上游 tag `dsh-v0.3.0-rc.4` | 子模块 `deepseek-harness`。fork 分支 `dsh-v0.3.0-rc.4-win7` 上有 16 个提交：9 个 Win7 适配、2 个自动更新（更新地址；遵守 `useMultipleRangeRequest`，否则从 0.3.0 起每次都下整包）、1 个自带 Python 的 PDF 库、3 个电脑操作（在 Win7 上运行；截最大化窗口和对话框；有 .NET 4.8 才默认开）、1 个应用画面预览；tag 是 `dsh-v0.3.0-rc.4-win7.1`（安装包版本号 0.3.0-rc.4）。0.3.0-rc.1 和 rc.2 的适配做完了但没有发布 |
 | Electron | 44.2.0：Chromium 152.0.7977.76（`src@0d89dfa2`），electron_node `71b8b174`（v24.20.0）。DSH 0.3.0 声明 `^44.11.5`，社区补丁目前只到 44.2.0，fork 里钉在 44.2.0 | `scripts/electron.gclient`、`scripts/electron-sync.cmd`；gn 参数在 `scripts/electron-release.gn`；版本钉在主仓库 `apps/desktop/package.json` |
 | pnpm | 11.28.5（随自带运行时分发） | 主仓库根目录 `package.json` 的 `packageManager` |
 | Electron Win7 补丁 | [e3kskoy7wqk/Electron-for-windows-7](https://github.com/e3kskoy7wqk/Electron-for-windows-7) `1086a0a7`（目录 `v44.2.0`），其中 17 个不打，外加 `win7-fixes/electron` | `scripts/apply-electron-win7-patches.ps1`（不打的补丁在 `$skip` 里） |
@@ -66,8 +66,8 @@
    - 把 `out\ripgrep-target\x86_64-win7-windows-msvc\release-lto\rg.exe` 拷成 `out\rg-15.0.0-win7-x64.exe`。
 4. **winpty：** 下载 [winpty 0.4.3](https://github.com/rprichard/winpty/releases/tag/0.4.3) 的 `winpty-0.4.3-msvc2015.zip`（sha256 `35a48ece…`，完整值见 `scripts/build-pty-winpty.ps1`），解压到 `out\winpty\extract\`。
 5. **PowerShell：** 下载 [PowerShell 7.2.24](https://github.com/PowerShell/PowerShell/releases/tag/v7.2.24) 的 `PowerShell-7.2.24-win-x64.zip`，放到 `out\pwsh\`。旁边建一个同名 `.sha256` 文件，里面只写哈希值。
-6. **参考 node_modules：** 用官方 Node 在 `out\host-web-0.3.0-rc.3\` 里运行 `npm install --ignore-scripts @deepseek-ai/dsh@0.3.0-rc.3`。覆盖层以这些文件为原件，记下它们的 sha256，并读出要固定的版本。
-7. **覆盖层：** 运行 `scripts\build-win7-overlay.ps1 -Reference out\host-web-0.3.0-rc.3\node_modules`，生成 `out\win7-runtime-overlay\`。兼容层 DLL 会在这一步编译。
+6. **参考 node_modules：** 用官方 Node 在 `out\host-web-0.3.0-rc.4\` 里运行 `npm install --ignore-scripts @deepseek-ai/dsh@0.3.0-rc.4`。覆盖层以这些文件为原件，记下它们的 sha256，并读出要固定的版本。
+7. **覆盖层：** 运行 `scripts\build-win7-overlay.ps1 -Reference out\host-web-0.3.0-rc.4\node_modules`，生成 `out\win7-runtime-overlay\`。兼容层 DLL 会在这一步编译。
 8. **自带 Python 的重打包 wheel：** 运行 `scripts\build-win7-python-wheels.ps1`，生成 `out\win7-python-wheels\`。它从 PyPI 下载 cryptography、onnxruntime 和 PyMuPDF 的原版 wheel，改写其中原生文件的导入表、放进兼容层 DLL（dshw7；按 onnxruntime 的导入生成的 dsho；dshmu），再重新打包，并更新 wheel 里 `RECORD` 记录的哈希。PyMuPDF 不缺函数，缺的是功能：MuPDF 用 `fopen(..., "wb+x")` 新建文件，Win7 的 UCRT（KB2999226，10.0.10240）不认识 `x`，直接以 0xC0000417 结束进程，`Document.save(路径)` 一调用 Python 就退出。静态导入检查发现不了这类问题，这是在虚拟机里实际运行时发现的。
    - 兼容层用 `/Brepro` 编译，同样的源码和工具链会得到逐字节相同的 wheel。打包时 `prepare.ts` 按 `lock.json` 的 sha256 校验，对不上（比如换了 VS 版本）就把 `lock.json` 里带 `win7Shim` 那几项的 sha256 改成 `out\win7-python-wheels\*.whl.sha256` 里的值。
    - 没有设 `DSH_WIN7_PYTHON_WHEELS` 时，准备 primary-runtime 会直接报错，不会用 PyPI 上的原版代替。
@@ -111,13 +111,13 @@
 
 ## 适配 DSH 新版本
 
-假设上游新 tag 是 `dsh-vX`，上一次适配的是 `dsh-v0.3.0-rc.3`：
+假设上游新 tag 是 `dsh-vX`，上一次适配的是 `dsh-v0.3.0-rc.4`：
 
 1. **迁移源码改动**
    ```powershell
    git -C deepseek-harness fetch origin --tags
    git -C deepseek-harness switch -c dsh-vX-win7 dsh-vX
-   git -C deepseek-harness cherry-pick dsh-v0.3.0-rc.3..dsh-v0.3.0-rc.3-win7
+   git -C deepseek-harness cherry-pick dsh-v0.3.0-rc.4..dsh-v0.3.0-rc.4-win7
    ```
    - 逐个解决冲突。16 个提交各管一件事，提交信息写了原因，可以据此判断上游是否已经换了做法。
    - 上游会挪目录：0.3.0-rc.2 把电脑操作从 `packages/experimental/` 挪到了 `packages/computer-use/`。改动跟着文件走，cherry-pick 一般能自动跟上；跟不上时按新路径重新打。
@@ -162,7 +162,7 @@
      ```powershell
      scripts\prepare-win7-release.ps1 -Version X     # 输出到 out\release\dsh-vX-win7.1\
      ```
-     上传其中的安装包、`.blockmap`、`stable.yml`、`develop.yml` 和 `nightly.yml` 五个文件，`.sha256` 里的值写进 Release 说明。Release 要标为 Latest，不能标成预发布。
+     上传其中的安装包、`.blockmap`、`stable.yml`、`develop.yml` 和 `nightly.yml` 五个文件，`.sha256` 里的值写进 Release 说明。Release 要标为 Latest，不能标成预发布。先用 `gh release create --draft` 建草稿，用 `gh release upload --clobber` 逐个上传（断线就重试），五个文件都齐了再 `gh release edit --draft=false --latest`。否则传到一半断线时，Latest 已经指向缺文件的 Release，已安装的版本检查更新会失败。
 
 ## 自动更新
 
