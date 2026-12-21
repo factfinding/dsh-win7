@@ -33,7 +33,7 @@
 | 1 | [KB2533623](https://legacyupdate.net/download-center/download/26764/update-for-windows-7-x64-kb2533623)（或替代它的 KB3063858） | 必需 | 提供 `AddDllDirectory` 等函数。没有它，Python 和 Office 转换无法启动。 |
 | 2 | [KB4474419](https://www.catalog.update.microsoft.com/Search.aspx?q=KB4474419)（SHA-2 更新，v3） | 必需 | 它更新的 advapi32 里有自带 node.exe 要用的 `EventSetInformation`。没有它，node.exe 启动不了，助手运行 Node 命令（比如 Office 转换）时会"退出码 1、无输出"。 |
 | 3 | [VC++ 2015–2022 x64 运行库 **14.44.35211**](https://aka.ms/vs/17/release/vc_redist.x64.exe) | 必需 | Office 转换需要它。在 Win7 上它会顺带安装通用 C 运行库 UCRT（KB2999226），Python、看图、Office 转换都要用 UCRT。 |
-| – | [KB2999226](https://www.microsoft.com/zh-cn/download/details.aspx?id=49077)（UCRT） | 备用 | 装完 VC++ 运行库后，如果检查发现没有 UCRT，再单独装它。 |
+| – | [KB2999226](https://www.microsoft.com/zh-cn/download/details.aspx?id=49093)（UCRT） | 备用 | 装完 VC++ 运行库后，如果检查发现没有 UCRT，再单独装它。 |
 | – | [KB2670838](https://www.microsoft.com/zh-cn/download/details.aspx?id=36805)（平台更新） | 建议（真机） | 开 GPU 加速要靠它：它把 DXGI 升到 1.2，界面的 Direct3D 11 渲染需要。实体机装上并重启后，GPU 加速已验证可以开启。虚拟机里没有作用，Chromium 不在 VMware 显卡上开 GPU 加速。 |
 | – | [.NET Framework 4.8](https://dotnet.microsoft.com/download/dotnet-framework/net48) | 可选（电脑操作） | 电脑操作的辅助程序要用它。Win7 SP1 只自带 .NET 3.5，没装 4.8 时电脑操作启动不了，其他功能不受影响。下载页上选 Runtime 的离线安装包；不要装 4.8.1，它不支持 Win7。 |
 
