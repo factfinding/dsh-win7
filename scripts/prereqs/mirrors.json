@@ -1,0 +1,8 @@
+{
+  "kb2533623": "https://archive.org/download/windows-6.1-kb-2533623-x-64/Windows6.1-KB2533623-x64.msu",
+  "kb4474419": "https://catalog.s.download.windowsupdate.com/c/msdownload/update/software/secu/2019/09/windows6.1-kb4474419-v3-x64_b5614c6cea5cb4e198717789633dca16308ef79c.msu",
+  "vc14": "https://download.visualstudio.microsoft.com/download/pr/ced55bd0-7b56-4221-832d-ba87f2f40e8c/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe",
+  "kb2999226": "https://download.microsoft.com/download/1/1/5/11565a9a-ea09-4f0a-a57e-520d5d138140/Windows6.1-KB2999226-x64.msu",
+  "kb2670838": "https://download.microsoft.com/download/1/4/9/14936fe9-4d16-4019-a093-5e00182609eb/Windows6.1-KB2670838-x64.msu",
+  "net48": "https://download.microsoft.com/download/f/3/a/f3a6af84-da23-40a5-8d1c-49cc10c8e76f/NDP48-x86-x64-AllOS-ENU.exe"
+}
