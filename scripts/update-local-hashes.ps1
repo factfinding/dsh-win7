@@ -15,7 +15,11 @@ $changed = 0
 
 function Get-ArtifactHash([string] $file) {
   if (-not (Test-Path -LiteralPath $file)) { throw "missing artifact $file; build it first" }
-  return (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLower()
+  # Not Get-FileHash: under -WhatIf, Windows PowerShell 5.1's version returns nothing.
+  $stream = [IO.File]::OpenRead($file)
+  $sha256 = [Security.Cryptography.SHA256]::Create()
+  try { return [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace('-', '').ToLower() }
+  finally { $sha256.Dispose(); $stream.Dispose() }
 }
 
 # nodeSha256: one occurrence in lock.json.
