@@ -18,8 +18,13 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $sevenZip = 'C:\Program Files\7-Zip\7z.exe'
-$dumpbin = Get-ChildItem 'C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC' -Recurse -Filter dumpbin.exe |
-  Where-Object { $_.FullName -match 'Hostx64\\x64' } | Select-Object -First 1 -ExpandProperty FullName
+# Resolve dumpbin through vswhere so every VS edition/version works, not one hardcoded install path.
+# Several MSVC toolset versions can sit side by side, so pick the newest by version.
+$vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+$dumpbin = & $vswhere -latest -products * -find 'VC/Tools/MSVC/*/bin/Hostx64/x64/dumpbin.exe' |
+  Sort-Object { [version]([regex]::Match($_, 'MSVC\\([0-9.]+)\\').Groups[1].Value) } -Descending |
+  Select-Object -First 1
+if (-not $dumpbin) { throw 'dumpbin.exe (x64) not found; install the MSVC x64 build tools' }
 New-Item -ItemType Directory -Force $RtmDir | Out-Null
 
 $exports = @{}

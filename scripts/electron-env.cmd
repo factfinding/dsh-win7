@@ -8,7 +8,9 @@ for %%i in ("%DSH_WIN7_ROOT%") do set "DSH_WIN7_ROOT=%%~fi"
 set "ELECTRON_ROOT=%DSH_WIN7_ROOT%\e"
 set "PATH=%DSH_WIN7_ROOT%\depot_tools;%DSH_WIN7_ROOT%\tools\node-v24.22.3-win-x64;%PATH%"
 set DEPOT_TOOLS_WIN_TOOLCHAIN=0
-set "vs2022_install=C:\Program Files\Microsoft Visual Studio\2022\Community"
+rem vs2022_install is intentionally not set: build/vs_toolchain.py probes Enterprise,
+rem Professional, Community, BuildTools in order, so the same script works on every
+rem edition instead of hardcoding one install path.
 set GIT_CONFIG_COUNT=3
 set GIT_CONFIG_KEY_0=core.autocrlf
 set GIT_CONFIG_VALUE_0=false
@@ -18,3 +20,6 @@ set GIT_CONFIG_KEY_2=core.filemode
 set GIT_CONFIG_VALUE_2=false
 rem Claude Code's shells set this; depot_tools' .bat wrappers call helpers from the current directory.
 set NoDefaultCurrentDirectoryInExePath=
+rem tool_wrapper.py reads out\Release\environment.x64 (written as UTF-8, with non-ASCII PATH entries)
+rem with Python's locale codec; on a zh-CN system that is GBK and fails the asm steps.
+set PYTHONUTF8=1
