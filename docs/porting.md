@@ -4,11 +4,11 @@
 
 所有命令都在仓库根目录下用 PowerShell 7 运行。
 
-## 版本对应（dsh-v0.3.0-rc.5-win7.1）
+## 版本对应（dsh-v0.4.0-rc.1-win7.1）
 
 | 组件 | 版本 | 固定在哪里 |
 |---|---|---|
-| DSH | 上游 tag `dsh-v0.3.0-rc.5` | 子模块 `deepseek-harness`。fork 分支 `dsh-v0.3.0-rc.5-win7` 上有 16 个提交：9 个 Win7 适配、2 个自动更新（更新地址；遵守 `useMultipleRangeRequest`，否则从 0.3.0 起每次都下整包）、1 个自带 Python 的 PDF 库、3 个电脑操作（在 Win7 上运行；截最大化窗口和对话框；有 .NET 4.8 才默认开）、1 个应用画面预览；tag 是 `dsh-v0.3.0-rc.5-win7.1`（安装包版本号 0.3.0-rc.5）。0.3.0-rc.1 和 rc.2 的适配做完了但没有发布 |
+| DSH | 上游 tag `dsh-v0.4.0-rc.1` | 子模块 `deepseek-harness`。fork 分支 `dsh-v0.4.0-rc.1-win7` 上有 16 个提交：9 个 Win7 适配、2 个自动更新（更新地址；遵守 `useMultipleRangeRequest`，否则从 0.3.0 起每次都下整包）、1 个自带 Python 的 PDF 库、3 个电脑操作（在 Win7 上运行；截最大化窗口和对话框；有 .NET 4.8 才默认开）、1 个应用画面预览；tag 是 `dsh-v0.4.0-rc.1-win7.1`（安装包版本号 0.4.0-rc.1）。0.3.0-rc.1 和 rc.2 的适配做完了但没有发布 |
 | Electron | 44.2.0：Chromium 152.0.7977.76（`src@0d89dfa2`），electron_node `71b8b174`（v24.20.0）。DSH 0.3.0 声明 `^44.11.5`，社区补丁目前只到 44.2.0，fork 里钉在 44.2.0 | `scripts/electron.gclient`、`scripts/electron-sync.cmd`；gn 参数在 `scripts/electron-release.gn`；版本钉在主仓库 `apps/desktop/package.json` |
 | pnpm | 11.28.5（随自带运行时分发） | 主仓库根目录 `package.json` 的 `packageManager` |
 | Electron Win7 补丁 | [e3kskoy7wqk/Electron-for-windows-7](https://github.com/e3kskoy7wqk/Electron-for-windows-7) `1086a0a7`（目录 `v44.2.0`），其中 17 个不打，外加 `win7-fixes/electron` | `scripts/apply-electron-win7-patches.ps1`（不打的补丁在 `$skip` 里） |
@@ -66,8 +66,8 @@
    - 把 `out\ripgrep-target\x86_64-win7-windows-msvc\release-lto\rg.exe` 拷成 `out\rg-15.0.0-win7-x64.exe`。
 4. **winpty：** 下载 [winpty 0.4.3](https://github.com/rprichard/winpty/releases/tag/0.4.3) 的 `winpty-0.4.3-msvc2015.zip`（sha256 `35a48ece…`，完整值见 `scripts/build-pty-winpty.ps1`），解压到 `out\winpty\extract\`。
 5. **PowerShell：** 下载 [PowerShell 7.2.24](https://github.com/PowerShell/PowerShell/releases/tag/v7.2.24) 的 `PowerShell-7.2.24-win-x64.zip`，放到 `out\pwsh\`。旁边建一个同名 `.sha256` 文件，里面只写哈希值。
-6. **参考 node_modules：** 用官方 Node 在 `out\host-web-0.3.0-rc.5\` 里运行 `npm install --ignore-scripts @deepseek-ai/dsh@0.3.0-rc.5`。覆盖层以这些文件为原件，记下它们的 sha256，并读出要固定的版本。
-7. **覆盖层：** 运行 `scripts\build-win7-overlay.ps1 -Reference out\host-web-0.3.0-rc.5\node_modules`，生成 `out\win7-runtime-overlay\`。兼容层 DLL 会在这一步编译。
+6. **参考 node_modules：** 用官方 Node 在 `out\host-web-0.4.0-rc.1\` 里运行 `npm install --ignore-scripts @deepseek-ai/dsh@0.4.0-rc.1`。覆盖层以这些文件为原件，记下它们的 sha256，并读出要固定的版本。
+7. **覆盖层：** 运行 `scripts\build-win7-overlay.ps1 -Reference out\host-web-0.4.0-rc.1\node_modules`，生成 `out\win7-runtime-overlay\`。兼容层 DLL 会在这一步编译。
 8. **自带 Python 的重打包 wheel：** 运行 `scripts\build-win7-python-wheels.ps1`，生成 `out\win7-python-wheels\`。它从 PyPI 下载 cryptography、onnxruntime 和 PyMuPDF 的原版 wheel，改写其中原生文件的导入表、放进兼容层 DLL（dshw7；按 onnxruntime 的导入生成的 dsho；dshmu），再重新打包，并更新 wheel 里 `RECORD` 记录的哈希。PyMuPDF 不缺函数，缺的是功能：MuPDF 用 `fopen(..., "wb+x")` 新建文件，Win7 的 UCRT（KB2999226，10.0.10240）不认识 `x`，直接以 0xC0000417 结束进程，`Document.save(路径)` 一调用 Python 就退出。静态导入检查发现不了这类问题，这是在虚拟机里实际运行时发现的。
    - 兼容层用 `/Brepro` 编译，同样的源码和工具链会得到逐字节相同的 wheel。打包时 `prepare.ts` 按 `lock.json` 的 sha256 校验，对不上（比如换了 VS 版本）就把 `lock.json` 里带 `win7Shim` 那几项的 sha256 改成 `out\win7-python-wheels\*.whl.sha256` 里的值。
    - 没有设 `DSH_WIN7_PYTHON_WHEELS` 时，准备 primary-runtime 会直接报错，不会用 PyPI 上的原版代替。
@@ -111,13 +111,13 @@
 
 ## 适配 DSH 新版本
 
-假设上游新 tag 是 `dsh-vX`，上一次适配的是 `dsh-v0.3.0-rc.5`：
+假设上游新 tag 是 `dsh-vX`，上一次适配的是 `dsh-v0.4.0-rc.1`：
 
 1. **迁移源码改动**
    ```powershell
    git -C deepseek-harness fetch origin --tags
    git -C deepseek-harness switch -c dsh-vX-win7 dsh-vX
-   git -C deepseek-harness cherry-pick dsh-v0.3.0-rc.5..dsh-v0.3.0-rc.5-win7
+   git -C deepseek-harness cherry-pick dsh-v0.4.0-rc.1..dsh-v0.4.0-rc.1-win7
    ```
    - 逐个解决冲突。16 个提交各管一件事，提交信息写了原因，可以据此判断上游是否已经换了做法。
    - 上游会挪目录：0.3.0-rc.2 把电脑操作从 `packages/experimental/` 挪到了 `packages/computer-use/`。改动跟着文件走，cherry-pick 一般能自动跟上；跟不上时按新路径重新打。
@@ -145,17 +145,24 @@
      - 导入齐全不等于能跑。换了引擎的原生包要在虚拟机里实际调用一次，比如 Office 转换就用装好的 DSH 当 Node（`ELECTRON_RUN_AS_NODE=1`）调用 LibreOffice Kit 的 `createConverter().render()`，确认结果里 `backend` 是 `native`。
    - **上游新代码：** 搜一下新出现的 `powershell.exe` 调用（Win7 上是 2.0）、无条件调用 `node-addon-require-builtin` 的地方，以及新增的 koffi 绑定和安装程序原生代码。
      - 0.3.0 的卸载程序会先删掉自带的 PowerShell 7，再用系统的 PowerShell 清理 PATH 和注册表，所以 `apps/desktop/scripts/uninstall-registration.ps1` 和它引用的 `command-path.ps1` 必须能在 PowerShell 2.0 上运行。改过这两个文件后，先在 Win7 上跑 `scripts/win7-command-path-test.ps1`，再实际卸载一次：卸载前要在 DSH 里用"应用"菜单的"管理 dsh 命令"登记。DSH 是用 PowerShell 7 登记的，直接用 2.0 调脚本登记，得到的 PATH 可能不一样，会漏掉问题。
+     - 从 0.4.0 起，上游的打包脚本（`prepare-dsh.ts`、`prepare-runtime.ts`）在 Windows 上改用工作区的 `electron` 包当 Node，来安装和探测自带的运行时。那个包是官方版，不是要打进安装包的 Win7 版，而且设了 `ELECTRON_SKIP_BINARY_DOWNLOAD` 时根本没有 exe。Win7 分支只在目标架构和本机不同时才用它，其余情况仍用准备好的 Win7 版 Electron。
      - `node-addon-require-builtin` 不认识 Electron 44.2.0。Desktop 带着 `--expose-internals` 运行，大部分内部模块可以直接 `require`；`internal/bootstrap/realm` 不行，要的是 `internalBinding` 时改从 `internal/test/binding` 取。
    - **电脑操作：** 辅助程序 `dsh-cua-windows.exe` 和指针动画 `dsh-cua-animator.exe` 是 .NET Framework 4.8 程序，打包时从源码编译（`packages/computer-use/cua-windows/native/entry`），所以 Win7 的改动直接写在源码里：
-     - `Win32.cs` 里 Win8 以后才有的函数（`RoInitialize`、`GetDpiForWindow`、`SetThreadDpiAwarenessContext`、`GetApplicationUserModelId`）都包了一层，Win7 上走替代写法。上游新加这类调用时要照样包一层，否则辅助程序在 Win7 上一调用就找不到入口点。用到 WinRT 类型的方法要放在 `NoInlining` 的方法里，Win7 上连 JIT 编译都不能碰到它们。
+     - `Win32.cs` 里 Win8 以后才有的函数（`RoInitialize`、`GetDpiForWindow`、`GetDpiForMonitor`、`SetThreadDpiAwarenessContext`、`GetApplicationUserModelId`）都包了一层，Win7 上走替代写法。上游新加这类调用时要照样包一层，否则辅助程序在 Win7 上一调用就找不到入口点。用到 WinRT 类型的方法要放在 `NoInlining` 的方法里，Win7 上连 JIT 编译都不能碰到它们。
      - 截图在 `LegacyWindowCapture.cs`：先截屏幕，窗口被挡住时用 DWM 的重定向表面（Aero），再不行用 `PrintWindow`，都不行就报 `WINDOW_OBSCURED`，不返回别的窗口的像素。找应用在 `StartMenuCatalog.cs`，读开始菜单快捷方式。
-     - Win7 开着 Aero、缩放大于 100% 时，不支持高 DPI 的程序被系统放大显示（DPI 虚拟化），user32 对这类窗口用的是它自己的未缩放坐标，DPI 感知的调用方也一样。所以 `WindowFromPoint`、`ScreenToClient` 在 Win7 上先换算（`WindowFromPhysicalPoint`、`PhysicalToLogicalPoint`），表面和 `PrintWindow` 截到的图再放大到实际尺寸。
+     - Win7 开着 Aero、缩放大于 100% 时，不支持高 DPI 的程序被系统放大显示（DPI 虚拟化），user32 对这类窗口用的是它自己的未缩放坐标，DPI 感知的调用方也一样。所以 `WindowFromPoint`、`ScreenToClient` 在 Win7 上先换算（`WindowFromPhysicalPoint`、`PhysicalToLogicalPoint`），`GetClientRect`、`ClientToScreen` 的结果也换算成屏幕上的实际像素（`LogicalToPhysicalPoint`，只对窗口内的点有效），表面和 `PrintWindow` 截到的图再放大到实际尺寸。
      - 没装 .NET 4.8 时，.NET 的启动器在程序运行之前就弹出英文对话框，问要不要安装，并一直等着；DSH 等辅助程序就绪最多 10 分钟（Windows 的 `connectTimeoutMs`）。开着电脑操作时，DSH 一启动就会拉起辅助程序，所以每次打开 DSH、模型每次重试都会弹。这个对话框就当作给用户的提示，没有关掉它（`COMPLUS_NoGuiFromShim=1` 能关，试过以后决定不用）。对话框关掉后辅助程序退出，模型收到的多半是笼统的 `NATIVE_IO`，所以给模型的 Win7 说明写了：一启动就失败时，多半是缺 .NET 4.8，请提醒用户。辅助程序就绪前退出的错误里也提到 .NET 4.8。
      - **应用画面预览：** 上游用 `dsh-app-cast-helper.exe`（Windows.Graphics.Capture + 跨进程共享 D3D11 纹理）把窗口画面送进 Electron，Win7 上两样都没有。Win7 版改由 `dsh-cua-windows.exe --app-cast` 当预览的配套程序，用上面的截图办法截窗口，以 JPEG 图片的形式发 `frame` 事件（每秒最多 4 张，长边最多 720 像素）。Host 那边的预览收到的媒体是 `{ pictures }`，客户端经 `pictures` 远程流取图画在 canvas 上，代码在 `packages/computer-use/` 的 `app-cast` 和 `cua-windows` 里，判断 Win7 用 `app-cast/src/host/windows7.ts`。`app-cast/src/index.ts` 里上游的每个观看者一个配套程序加 `presentations()` 是按 macOS 的窗口层级写的，条件只看有没有 `cuaCompanionLauncher`，而 Win7 也提供这个启动器，所以那里加了 `!windows7`。上游再改这块时要核对 Win7 是否又走进了 macOS 的分支。
      - **默认开关：** 上游从 0.3.0-rc.3 起默认打开电脑操作（`ui-cua.enabled`）。Win7 版在 `cua/src/default-enabled.ts` 里读注册表的 .NET 4 `Release`，到 528040（4.8）才默认打开，免得没装 .NET 4.8 的用户一打开 DSH 就看到英文的安装对话框；用户在设置里改过的值不受影响。
      - 在虚拟机里至少测：被挡住的记事本和浏览器窗口截图（开、关 Aero 各一次），一个不支持高 DPI 的老程序（比如 Photoshop 7）在 150% 缩放下截图和点击，以及打开"允许请求使用系统鼠标和键盘"后用系统鼠标连画两笔，确认第二笔也落下。
-3. **出包并验证：** 打包，跑静态导入检查，在虚拟机里测试，方法同上。再按下面的"测试自动更新"，从上一版更新到这一版试一次。
-4. **发布**
+3. **跑上游的测试：** 在主仓库里用 `corepack pnpm exec vitest run --shard=n/3`。在 Windows 本机上要注意：
+   - 当前目录的盘符要是大写（`D:\…`），小写时每个文件都报 `Vitest failed to find the runner`。
+   - 机器忙时，默认 1 秒的轮询时限会造成假失败，用环境变量 `DSH_COVERAGE_TEST_TIMEOUT_MS=90000` 统一放宽。命令行的 `--testTimeout` 和 `--exclude` 传不到各个测试项目。
+   - 从 Git Bash 启动时，把 `C:\Windows\System32` 放到 PATH 前面，否则会用到 GNU tar，它把 `C:` 当成主机名。
+   - 换过分支后，上游已删除的包会留下只剩 `lib` 和 `node_modules` 的目录，扫描所有包的测试会因此失败。这些目录 git 没有跟踪，删掉即可。
+   - 检查编译产物 `lib` 的测试要在打包之后跑。
+4. **出包并验证：** 打包，跑静态导入检查，在虚拟机里测试，方法同上。再按下面的"测试自动更新"，从上一版更新到这一版试一次。
+5. **发布**
    - 在 fork 上打 `dsh-vX-win7.1` 并推送分支和 tag。
    - 在本仓库里更新子模块指针、README 和本文的版本表，提交后打同名 tag。
    - 整理 Release 文件，再新建 Release（`X` 是不带 `dsh-v` 的版本号）：

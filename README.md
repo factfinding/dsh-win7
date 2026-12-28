@@ -6,10 +6,10 @@
 
 | | |
 |---|---|
-| 适配的 DSH 版本 | 0.3.0-rc.5（上游 tag `dsh-v0.3.0-rc.5`） |
-| 当前发布 | [`dsh-v0.3.0-rc.5-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.3.0-rc.5-win7.1)（安装包版本号 0.3.0-rc.5） |
-| DSH 源码改动 | [factfinding/deepseek-harness](https://github.com/factfinding/deepseek-harness/tree/dsh-v0.3.0-rc.5-win7) 的 `dsh-v0.3.0-rc.5-win7` 分支 |
-| 旧版本 | 0.3.0-rc.4：[`dsh-v0.3.0-rc.4-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.3.0-rc.4-win7.1)；0.3.0-rc.3：[`dsh-v0.3.0-rc.3-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.3.0-rc.3-win7.1)；0.2.2-rc.5 第三次发布（修复装了某些插件后 Host 崩溃）：[`dsh-v0.2.2-rc.5-win7.3`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.5-win7.3)；0.2.2-rc.5 第二次发布（自带 Python 加了 PDF 库）：[`dsh-v0.2.2-rc.5-win7.2`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.5-win7.2)；0.2.2-rc.5 首次发布：[`dsh-v0.2.2-rc.5-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.5-win7.1)；0.2.2-rc.3：[`dsh-v0.2.2-rc.3-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.3-win7.1)；0.2.2-rc.1：[`dsh-v0.2.2-rc.1-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.1-win7.1)；0.2.1-rc.5：[`dsh-v0.2.1-rc.5-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.1-rc.5-win7.1)；0.2.1-rc.3：[`dsh-v0.2.1-rc.3-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.1-rc.3-win7.1)；0.2.1-rc.2：[`dsh-v0.2.1-rc.2-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.1-rc.2-win7.1)；0.2.0-rc.2：[`dsh-v0.2.0-rc.2-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.0-rc.2-win7.1) |
+| 适配的 DSH 版本 | 0.4.0-rc.1（上游 tag `dsh-v0.4.0-rc.1`） |
+| 当前发布 | [`dsh-v0.4.0-rc.1-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.4.0-rc.1-win7.1)（安装包版本号 0.4.0-rc.1） |
+| DSH 源码改动 | [factfinding/deepseek-harness](https://github.com/factfinding/deepseek-harness/tree/dsh-v0.4.0-rc.1-win7) 的 `dsh-v0.4.0-rc.1-win7` 分支 |
+| 旧版本 | 0.3.0-rc.5：[`dsh-v0.3.0-rc.5-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.3.0-rc.5-win7.1)；0.3.0-rc.4：[`dsh-v0.3.0-rc.4-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.3.0-rc.4-win7.1)；0.3.0-rc.3：[`dsh-v0.3.0-rc.3-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.3.0-rc.3-win7.1)；0.2.2-rc.5 第三次发布（修复装了某些插件后 Host 崩溃）：[`dsh-v0.2.2-rc.5-win7.3`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.5-win7.3)；0.2.2-rc.5 第二次发布（自带 Python 加了 PDF 库）：[`dsh-v0.2.2-rc.5-win7.2`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.5-win7.2)；0.2.2-rc.5 首次发布：[`dsh-v0.2.2-rc.5-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.5-win7.1)；0.2.2-rc.3：[`dsh-v0.2.2-rc.3-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.3-win7.1)；0.2.2-rc.1：[`dsh-v0.2.2-rc.1-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.2-rc.1-win7.1)；0.2.1-rc.5：[`dsh-v0.2.1-rc.5-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.1-rc.5-win7.1)；0.2.1-rc.3：[`dsh-v0.2.1-rc.3-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.1-rc.3-win7.1)；0.2.1-rc.2：[`dsh-v0.2.1-rc.2-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.1-rc.2-win7.1)；0.2.0-rc.2：[`dsh-v0.2.0-rc.2-win7.1`](https://github.com/factfinding/dsh-win7/releases/tag/dsh-v0.2.0-rc.2-win7.1) |
 
 ## 安装
 
@@ -67,11 +67,13 @@ cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b  vc_redist.x64.
 
 ### 安装 DSH
 
-1. 从 [Releases](https://github.com/factfinding/dsh-win7/releases) 下载 `deepseek-harness-0.3.0-rc.5-win7-x64-unsigned.exe`，核对 Release 页面上的 SHA-256。
+1. 从 [Releases](https://github.com/factfinding/dsh-win7/releases) 下载 `deepseek-harness-0.4.0-rc.1-win7-x64-unsigned.exe`，核对 Release 页面上的 SHA-256。
 2. 运行它。安装包没有签名，Win7 会提示"无法验证发布者"，点"运行"，然后点"立即安装"。
 3. 装好后开始菜单里会出现 DeepSeek Harness。
 
 装过旧的 Win7 版的，直接运行新安装包覆盖安装即可。
+
+更新到 0.4.0 以后不能直接退回旧版：工作区的数据会在第一次启动时转换成新格式，定时任务的数据会在下次改动时转换，旧版读不了新格式。以后可能想退回的，更新前先退出 DSH，把 `%USERPROFILE%\.dsh` 整个文件夹复制一份。
 
 ### 自动更新
 
@@ -111,7 +113,7 @@ cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b  vc_redist.x64.
 上游从 0.3.0-rc.3 起默认开启电脑操作。Win7 版只在装了 .NET Framework 4.8 时默认开启，没装时默认关闭；自己开关过的，保持原来的设置。开启了电脑操作却没装 .NET 4.8 时，每次打开 DSH、模型每次尝试用这个功能，Windows 都会弹出一个英文对话框，说程序需要 .NET Framework 4.8、问要不要安装。装好 .NET 4.8，或者在插件页关掉电脑操作，就不会再弹。
 
 - 每个应用第一次被操作时，DSH 会弹出卡片请你允许。
-- 默认通过窗口消息操作应用，不动你的鼠标键盘。有些程序只认真实的鼠标，比如老版本 Photoshop 的画笔，这时要在插件详情里打开"允许请求使用系统鼠标和键盘"。模型第一次用时还会再问你一次，授权只在当前会话有效。用系统鼠标时，目标窗口必须在最前面，期间不要动鼠标键盘。
+- 默认通过窗口消息操作应用，不动你的鼠标键盘。有些程序只认真实的鼠标，比如老版本 Photoshop 的画笔，这时模型可以申请使用系统鼠标和键盘，你同意后才会生效，授权只在当前会话有效。从 0.4.0 起默认允许它申请（上游的改动），不想被问，就在插件详情里关掉"允许请求使用系统鼠标和键盘"。0.3.0 及更早的版本默认不允许申请，要先打开这个开关。用系统鼠标时，目标窗口必须在最前面，期间不要动鼠标键盘。
 - 从 0.3.0-rc.3 起，这类授权请求 30 秒没人回应就自动拒绝（上游的改动）。被操作的应用全屏盖住 DSH 时，你可能看不到请求；想让模型用系统鼠标键盘，就把 DSH 放到另一块屏幕或窗口旁边。
 - 你在 DSH 里点过授权卡片之后，Windows 可能不让模型把应用切回前面。这时点一下任务栏上的那个应用就行。
 - 截图和 Win10 不一样：Win10 能直接截到被挡住的窗口，Win7 先截屏幕，窗口被挡住时改用 Aero 保存的窗口画面，或者让程序自己画一份。关掉 Aero（选了"Windows 经典"或"Windows 7 Basic"主题）后，被挡住的浏览器等用显卡绘制的窗口截不到，模型会改读界面结构，或者请你把窗口切到前面。被挡住时截到的窗口，标题栏可能是 Basic 样式或一片灰色，不影响操作。
@@ -122,7 +124,7 @@ cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b  vc_redist.x64.
 
 ### 已知限制
 
-- **内置浏览器不要用来打开不信任的网站。** 官方版 0.3.0 用的是 Electron 44.11.5，Win7 版用的是自己编译的 44.2.0，两者之间 Chromium、V8 和 Node.js 的安全修复，Win7 版里没有。
+- **内置浏览器不要用来打开不信任的网站。** 官方版从 0.3.0 起用的是 Electron 44.11.5，Win7 版用的是自己编译的 44.2.0，两者之间 Chromium、V8 和 Node.js 的安全修复，Win7 版里没有。
 - 电脑操作和应用画面预览可以用，和 Win10 的区别见上面的"电脑操作"。
 - 连接器插件附带的命令行程序由各厂商提供，没有为 Win7 适配。企业微信的 `wecom-cli` 确定启动不了，飞书、钉钉、腾讯会议的没有测试。
 - 没装 KB2670838、在虚拟机里或通过远程桌面使用时，界面用软件渲染，功能不受影响，窗口很大时滚动可能没那么流畅。想确认 GPU 加速开没开，可以把本仓库 [`scripts`](scripts) 下的 `win7-gpu-check.cmd` 和 `win7-gpu-check.mjs` 下载到同一个文件夹，退出 DSH 后双击前者运行，最后一行会显示 ON 或 OFF。
