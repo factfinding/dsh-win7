@@ -1,0 +1,60 @@
+diff --git a/scripts/dawn_features.gni b/scripts/dawn_features.gni
+index 16372e4..03c8ef4 100644
+--- a/scripts/dawn_features.gni
++++ b/scripts/dawn_features.gni
+@@ -77,6 +77,11 @@ declare_args() {
+   # See crbug.com/tint/1753.
+   dawn_use_built_dxc = is_win && target_cpu != "x86"
+ 
++  # Whether to copy the Windows SDK's DXIL signing library (dxil.dll) into the
++  # output directory. The SDK only ships it in some servicing releases, and the
++  # build fails when the copy target's source file is missing.
++  dawn_use_dxc_signing_dll = true
++
+   # Force Dawn to load components like d3dcompiler_47.dll and vulkan-1.dll from
+   # system directories instead of local directories.
+   dawn_force_system_component_load = false
+diff --git a/src/dawn/native/BUILD.gn b/src/dawn/native/BUILD.gn
+index 8be55d0..6c0745e 100644
+--- a/src/dawn/native/BUILD.gn
++++ b/src/dawn/native/BUILD.gn
+@@ -610,7 +610,9 @@ source_set("sources") {
+     if (dawn_use_built_dxc) {
+       deps += [ "${dawn_dxc_gn_dir}:dxcompiler" ]
+       defines += [ "DAWN_USE_BUILT_DXC" ]
+-      data_deps += [ "${dawn_dxc_gn_dir}:copy_dxil_dll" ]
++      if (dawn_use_dxc_signing_dll) {
++        data_deps += [ "${dawn_dxc_gn_dir}:copy_dxil_dll" ]
++      }
+     }
+     libs += [ "dxguid.lib" ]
+     sources += [
+diff --git a/third_party/directx-shader-compiler/BUILD.gn b/third_party/directx-shader-compiler/BUILD.gn
+index 21dc5de..b7ffe93 100644
+--- a/third_party/directx-shader-compiler/BUILD.gn
++++ b/third_party/directx-shader-compiler/BUILD.gn
+@@ -2473,7 +2473,7 @@ executable("dxc") {
+ 
+ # Define a target to copy the DXIL signing library, dxil.dll, to the output
+ # directory
+-if (is_win) {
++if (is_win && dawn_use_dxc_signing_dll) {
+   import("//build/config/win/visual_studio_version.gni")
+   copy("copy_dxil_dll") {
+     sources =
+diff --git a/src/dawn/tests/BUILD.gn b/src/dawn/tests/BUILD.gn
+index 53ab2657f..cf07d97e2 100644
+--- a/src/dawn/tests/BUILD.gn
++++ b/src/dawn/tests/BUILD.gn
+@@ -140,8 +140,10 @@ template("dawn_test") {
+         if (!defined(deps)) {
+           deps = []
+         }
++        if (dawn_use_dxc_signing_dll) {
++          deps += [ "${dawn_dxc_gn_dir}:copy_dxil_dll" ]
++        }
+         deps += [
+-          "${dawn_dxc_gn_dir}:copy_dxil_dll",
+           "${dawn_dxc_gn_dir}:dxcompiler",
+         ]
+       } else {

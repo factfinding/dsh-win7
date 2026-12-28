@@ -31,3 +31,8 @@ blink_symbol_level = 0
 
 # At most two links at once: each large link takes several GB while compiles are still running.
 concurrent_links = 2
+
+# Dawn copies the Windows SDK's DXIL signing library (dxil.dll) into the output directory. The SDK
+# does not ship that file in every servicing release, and the copy target fails the build when its
+# source file is missing. Windows 7 has no D3D12/WebGPU, so nothing in this build uses it.
+dawn_use_dxc_signing_dll = false
